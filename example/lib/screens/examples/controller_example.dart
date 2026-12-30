@@ -1,157 +1,143 @@
-import 'dart:math';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:photo_view_example/screens/common/app_bar.dart';
+import 'package:photo_view_example/screens/common/example_scaffold.dart';
 
 class ControllerExample extends StatefulWidget {
+  const ControllerExample({super.key});
+
   @override
-  _ControllerExampleState createState() => _ControllerExampleState();
+  State<ControllerExample> createState() => _ControllerExampleState();
 }
 
-const double min = pi * -2;
-const double max = pi * 2;
-
-const double minScale = 0.03;
-const double defScale = 0.1;
-const double maxScale = 0.6;
-
 class _ControllerExampleState extends State<ControllerExample> {
-  late PhotoViewControllerBase controller;
-  late PhotoViewScaleStateController scaleStateController;
-
-  int calls = 0;
-
-  @override
-  void initState() {
-    controller = PhotoViewController(initialScale: defScale)
-      ..outputStateStream.listen(onController);
-
-    scaleStateController = PhotoViewScaleStateController()
-      ..outputScaleStateStream.listen(onScaleState);
-    super.initState();
-  }
-
-  void onController(PhotoViewControllerValue value) {
-    setState(() {
-      calls += 1;
-    });
-  }
-
-  void onScaleState(PhotoViewScaleState scaleState) {
-    print(scaleState);
-  }
+  final _controller = PhotoViewController();
 
   @override
   void dispose() {
-    controller.dispose();
-    scaleStateController.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return ExampleAppBarLayout(
-      title: "Controller",
-      showGoBack: true,
-      child: ClipRect(
-        child: Stack(
-          children: <Widget>[
-            Positioned.fill(
-              child: PhotoView(
-                imageProvider: const AssetImage("assets/large-image.jpg"),
-                controller: controller,
-                scaleStateController: scaleStateController,
-                enableRotation: true,
-                initialScale: minScale * 1.5,
-                minScale: minScale,
-                maxScale: maxScale,
-              ),
+    return ExampleScaffold(
+      title: 'Controller',
+      body: Column(
+        children: [
+          Expanded(
+            child: PhotoView(
+              image: const AssetImage('assets/large-image.jpg'),
+              controller: _controller,
+              rotateEnabled: true,
+              minScale: const PhotoViewScale.contained(0.5),
+              maxScale: const PhotoViewScale.covered(2),
             ),
-            Positioned(
-              bottom: 0,
-              height: 290,
-              left: 0,
-              right: 0,
-              child: Container(
-                padding: const EdgeInsets.all(30.0),
-                child: StreamBuilder(
-                  stream: controller.outputStateStream,
-                  initialData: controller.value,
-                  builder: _streamBuild,
-                ),
-              ),
-            )
-          ],
-        ),
+          ),
+          ValueListenableBuilder(
+            valueListenable: _controller,
+            builder: (context, metrics, child) {
+              if (metrics == null) return const SizedBox.shrink();
+              return _Controls(controller: _controller, metrics: metrics);
+            },
+          ),
+        ],
       ),
     );
   }
+}
 
-  Widget _streamBuild(BuildContext context, AsyncSnapshot snapshot) {
-    if (snapshot.hasError || !snapshot.hasData) {
-      return Container();
-    }
-    final PhotoViewControllerValue value = snapshot.data;
-    return Column(
-      children: <Widget>[
-        Text(
-          "Rotation ${value.rotation}",
-          style: const TextStyle(color: Colors.white),
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: Colors.orange,
-            thumbColor: Colors.orange,
+class _Controls extends StatelessWidget {
+  const _Controls({required this.controller, required this.metrics});
+
+  final PhotoViewController controller;
+  final PhotoViewMetrics metrics;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        children: [
+          _ValueSlider(
+            label: 'Rotation',
+            value: metrics.rotation,
+            min: -2 * math.pi,
+            max: 2 * math.pi,
+            onChanged: (value) => controller.jumpTo(rotation: value),
           ),
+          _ValueSlider(
+            label: 'Scale',
+            value: metrics.scale,
+            min: metrics.minScale,
+            max: metrics.maxScale,
+            onChanged: (value) => controller.jumpTo(scale: value),
+          ),
+          _ValueSlider(
+            label: 'Position',
+            value: metrics.position.dx,
+            min: -1000,
+            max: 1000,
+            onChanged: (value) => controller.jumpTo(
+              position: Offset(value, metrics.position.dy),
+            ),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text('State: ${metrics.scaleState.name}'),
+              TextButton(
+                onPressed: () => controller.animateToScaleState(
+                  PhotoViewScaleState.covering,
+                ),
+                child: const Text('Cover'),
+              ),
+              TextButton(
+                onPressed: () => controller.animateToScaleState(
+                  PhotoViewScaleState.initial,
+                ),
+                child: const Text('Reset'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ValueSlider extends StatelessWidget {
+  const _ValueSlider({
+    required this.label,
+    required this.value,
+    required this.min,
+    required this.max,
+    required this.onChanged,
+  });
+
+  final String label;
+  final double value;
+  final double min;
+  final double max;
+  final ValueChanged<double> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(
+          width: 130,
+          child: Text('$label: ${value.toStringAsFixed(2)}'),
+        ),
+        Expanded(
           child: Slider(
-            value: value.rotation.clamp(min, max),
+            // A gesture can go further than the slider does.
+            value: value.clamp(min, max),
             min: min,
             max: max,
-            onChanged: (double newRotation) {
-              controller.rotation = newRotation;
-            },
+            onChanged: onChanged,
           ),
-        ),
-        Text(
-          "Scale ${value.scale}",
-          style: const TextStyle(color: Colors.white),
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: Colors.orange,
-            thumbColor: Colors.orange,
-          ),
-          child: Slider(
-            value: value.scale!.clamp(minScale, maxScale),
-            min: minScale,
-            max: maxScale,
-            onChanged: (double newScale) {
-              controller.scale = newScale;
-            },
-          ),
-        ),
-        Text(
-          "Position ${value.position.dx}",
-          style: const TextStyle(color: Colors.white),
-        ),
-        SliderTheme(
-          data: SliderTheme.of(context).copyWith(
-            activeTrackColor: Colors.orange,
-            thumbColor: Colors.orange,
-          ),
-          child: Slider(
-            value: value.position.dx,
-            min: -1000.0,
-            max: 1000.0,
-            onChanged: (double newPosition) {
-              controller.position = Offset(newPosition, controller.position.dy);
-            },
-          ),
-        ),
-        Text(
-          "ScaleState ${scaleStateController.scaleState}",
-          style: const TextStyle(color: Colors.white),
         ),
       ],
     );

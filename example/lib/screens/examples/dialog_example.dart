@@ -1,93 +1,75 @@
 import 'package:flutter/material.dart';
 import 'package:photo_view/photo_view.dart';
-import 'package:photo_view_example/screens/common/app_bar.dart';
+import 'package:photo_view_example/screens/common/example_scaffold.dart';
 
-class DialogExample extends StatefulWidget {
-  @override
-  _DialogExampleState createState() => _DialogExampleState();
-}
+const _image = AssetImage('assets/large-image.jpg');
 
-class _DialogExampleState extends State<DialogExample> {
-  void openDialog(BuildContext context) => showDialog(
-        context: context,
-        builder: (BuildContext context) {
-          return Dialog(
-            child: Container(
-              child: PhotoView(
-                tightMode: true,
-                imageProvider: const AssetImage("assets/large-image.jpg"),
-                heroAttributes: const PhotoViewHeroAttributes(tag: "someTag"),
-              ),
-            ),
-          );
-        },
-      );
+class DialogExample extends StatelessWidget {
+  const DialogExample({super.key});
 
-  void openBottomSheet(BuildContext context) => showBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        shape: const ContinuousRectangleBorder(),
-        builder: (BuildContext context) {
-          return PhotoViewGestureDetectorScope(
-            axis: Axis.vertical,
-            child: PhotoView(
-              backgroundDecoration: BoxDecoration(
-                color: Colors.black.withAlpha(240),
-              ),
-              imageProvider: const AssetImage("assets/large-image.jpg"),
-              heroAttributes: const PhotoViewHeroAttributes(tag: "someTag"),
-            ),
-          );
-        },
-      );
+  Future<void> _openDialog(BuildContext context) {
+    return showDialog<void>(
+      context: context,
+      builder: (context) => const Dialog(
+        clipBehavior: Clip.antiAlias,
+        // The dialog is as big as the photo, until there is no more space.
+        child: PhotoView(image: _image, shrinkWrap: true),
+      ),
+    );
+  }
 
-  void openBottomSheetModal(BuildContext context) => showModalBottomSheet(
-        context: context,
-        shape: const ContinuousRectangleBorder(),
-        builder: (BuildContext context) {
-          return SafeArea(
-            child: Container(
-              height: 250,
-              child: PhotoViewGestureDetectorScope(
-                axis: Axis.vertical,
-                child: PhotoView(
-                  tightMode: true,
-                  imageProvider: const AssetImage("assets/large-image.jpg"),
-                  heroAttributes: const PhotoViewHeroAttributes(tag: "someTag"),
-                ),
-              ),
-            ),
-          );
-        },
-      );
+  void _openBottomSheet(BuildContext context) {
+    showBottomSheet(
+      context: context,
+      builder: (context) => const PhotoViewGestureDetectorScope(
+        axis: Axis.vertical,
+        child: PhotoView(image: _image),
+      ),
+    );
+  }
+
+  Future<void> _openModalBottomSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      clipBehavior: Clip.antiAlias,
+      builder: (context) => const SizedBox(
+        height: 250,
+        // A drag down closes the sheet, unless the photo can be panned down.
+        child: PhotoViewGestureDetectorScope(
+          axis: Axis.vertical,
+          child: PhotoView(
+            image: _image,
+            initialScale: PhotoViewScale.covered(),
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ExampleAppBarLayout(
-      title: "Dialogs integration",
-      showGoBack: true,
-      child: Builder(
-        builder: (context) => Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Container(
-              decoration: const BoxDecoration(color: Colors.red),
-            ),
-            ElevatedButton(
-              child: const Text("Dialog"),
-              onPressed: () => openDialog(context),
-            ),
-            const Divider(),
-            ElevatedButton(
-              child: const Text("Bottom sheet"),
-              onPressed: () => openBottomSheet(context),
-            ),
-            const Divider(),
-            ElevatedButton(
-              child: const Text("Bottom sheet tight mode"),
-              onPressed: () => openBottomSheetModal(context),
-            ),
-          ],
+    return ExampleScaffold(
+      title: 'Dialogs integration',
+      body: Builder(
+        builder: (context) => Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 20,
+            children: [
+              FilledButton(
+                onPressed: () => _openDialog(context),
+                child: const Text('Dialog'),
+              ),
+              FilledButton(
+                onPressed: () => _openBottomSheet(context),
+                child: const Text('Bottom sheet'),
+              ),
+              FilledButton(
+                onPressed: () => _openModalBottomSheet(context),
+                child: const Text('Modal bottom sheet'),
+              ),
+            ],
+          ),
         ),
       ),
     );
