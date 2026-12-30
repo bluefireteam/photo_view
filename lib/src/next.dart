@@ -5,6 +5,7 @@ library;
 
 export 'controller/photo_view_controller.dart' show PhotoViewController;
 export 'controller/photo_view_metrics.dart' show PhotoViewMetrics;
+export 'gallery/photo_view_gallery.dart';
 export 'gestures/photo_view_gesture_detector_scope.dart'
     show PhotoViewGestureDetectorScope;
 export 'notifications/photo_view_callbacks.dart';
