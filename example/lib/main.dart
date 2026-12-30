@@ -1,24 +1,21 @@
 import 'package:flutter/material.dart';
-import './screens/home_screen.dart';
+import 'package:photo_view_example/screens/home_screen.dart';
 
-void main() => runApp(MyApp());
+void main() => runApp(const ExampleApp());
 
-ThemeData theme = ThemeData(
-  primaryColor: Colors.black,
-  backgroundColor: Colors.white10,
-  fontFamily: 'PTSans',
-);
+class ExampleApp extends StatelessWidget {
+  const ExampleApp({super.key});
 
-class MyApp extends StatelessWidget {
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Photo View Example App',
-      theme: theme,
-      home: Scaffold(
-        body: HomeScreen(),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.amber),
+        scaffoldBackgroundColor: Colors.white,
+        fontFamily: 'PTSans',
       ),
+      home: const HomeScreen(),
     );
   }
 }
