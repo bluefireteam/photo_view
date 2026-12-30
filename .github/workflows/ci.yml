@@ -24,6 +24,9 @@ jobs:
         run: ./scripts/format.sh .
       - name: Test
         run: flutter test
+      - name: Test the renames of dart fix
+        working-directory: test_fixes
+        run: dart fix --compare-to-golden
 
   oldest:
     name: Oldest supported version of Flutter

@@ -1,0 +1,56 @@
+// Code for photo_view 0.15. The file photo_view.dart.expect has what
+// `dart fix` turns it into, with the renames of lib/fix_data.yaml.
+//
+// To check it, run `dart fix --compare-to-golden` in this directory.
+import 'package:flutter/widgets.dart';
+import 'package:photo_view/photo_view.dart';
+
+Widget photo(ImageProvider provider, PhotoViewScaleStateCycle cycle) {
+  return PhotoView(
+    image: provider,
+    alignment: Alignment.topCenter,
+    viewportSize: const Size(200, 100),
+    shrinkWrap: true,
+    hitTestBehavior: HitTestBehavior.opaque,
+    rotateEnabled: true,
+    unboundedPan: true,
+    scaleStateCycle: cycle,
+  );
+}
+
+Widget custom(Widget child, PhotoViewLoadingBuilder builder) {
+  return PhotoView.customChild(
+    alignment: Alignment.topCenter,
+    viewportSize: const Size(200, 100),
+    shrinkWrap: true,
+    hitTestBehavior: HitTestBehavior.opaque,
+    rotateEnabled: true,
+    unboundedPan: true,
+    child: child,
+  );
+}
+
+Widget gallery(ImageProvider provider, PageController controller) {
+  return PhotoViewGallery(
+    controller: controller,
+    physics: const BouncingScrollPhysics(),
+    children: [
+      PhotoView(image: provider),
+      PhotoView.customChild(
+        alignment: Alignment.topCenter,
+        child: const Text('page'),
+      ),
+    ],
+  );
+}
+
+Widget lazyGallery(ImageProvider provider, PageController controller) {
+  return PhotoViewGallery.builder(
+    controller: controller,
+    physics: const BouncingScrollPhysics(),
+    itemCount: 3,
+    itemBuilder: (context, index) {
+      return PhotoView(image: provider);
+    },
+  );
+}
