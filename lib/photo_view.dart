@@ -2,7 +2,7 @@ library photo_view;
 
 import 'package:flutter/material.dart';
 
-import 'package:photo_view/src/controller/photo_view_controller.dart';
+import 'package:photo_view/src/core/photo_view_controller.dart';
 import 'package:photo_view/src/controller/photo_view_scalestate_controller.dart';
 import 'package:photo_view/src/core/photo_view_core.dart';
 import 'package:photo_view/src/photo_view_computed_scale.dart';
@@ -10,7 +10,7 @@ import 'package:photo_view/src/photo_view_scale_state.dart';
 import 'package:photo_view/src/photo_view_wrappers.dart';
 import 'package:photo_view/src/utils/photo_view_hero_attributes.dart';
 
-export 'src/controller/photo_view_controller.dart';
+export 'src/core/photo_view_controller.dart';
 export 'src/controller/photo_view_scalestate_controller.dart';
 export 'src/core/photo_view_gesture_detector.dart'
     show PhotoViewGestureDetectorScope;
