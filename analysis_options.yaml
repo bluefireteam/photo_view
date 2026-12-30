@@ -1,4 +1,9 @@
 analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+
   errors:
     unrelated_type_equality_checks: warning
     collection_methods_unrelated_type: warning

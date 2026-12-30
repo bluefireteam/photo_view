@@ -1,0 +1,122 @@
+# Lets `dart fix --apply` do the renames of version 1.0.0.
+# See https://github.com/flutter/flutter/blob/main/docs/contributing/Data-driven-Fixes.md
+#
+# What it cannot do, such as moving the callbacks, is in MIGRATION.md.
+version: 1
+transforms:
+  - title: "Use the new names of PhotoView"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      constructor: ''
+      inClass: 'PhotoView'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'imageProvider'
+        newName: 'image'
+      - kind: 'renameParameter'
+        oldName: 'basePosition'
+        newName: 'alignment'
+      - kind: 'renameParameter'
+        oldName: 'customSize'
+        newName: 'viewportSize'
+      - kind: 'renameParameter'
+        oldName: 'tightMode'
+        newName: 'shrinkWrap'
+      - kind: 'renameParameter'
+        oldName: 'gestureDetectorBehavior'
+        newName: 'hitTestBehavior'
+      - kind: 'renameParameter'
+        oldName: 'enableRotation'
+        newName: 'rotateEnabled'
+      - kind: 'renameParameter'
+        oldName: 'enablePanAlways'
+        newName: 'unboundedPan'
+  - title: "Use the new names of PhotoView"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      constructor: 'customChild'
+      inClass: 'PhotoView'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'basePosition'
+        newName: 'alignment'
+      - kind: 'renameParameter'
+        oldName: 'customSize'
+        newName: 'viewportSize'
+      - kind: 'renameParameter'
+        oldName: 'tightMode'
+        newName: 'shrinkWrap'
+      - kind: 'renameParameter'
+        oldName: 'gestureDetectorBehavior'
+        newName: 'hitTestBehavior'
+      - kind: 'renameParameter'
+        oldName: 'enableRotation'
+        newName: 'rotateEnabled'
+      - kind: 'renameParameter'
+        oldName: 'enablePanAlways'
+        newName: 'unboundedPan'
+  - title: "Use the names of PageView"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      constructor: ''
+      inClass: 'PhotoViewGallery'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'pageOptions'
+        newName: 'children'
+      - kind: 'renameParameter'
+        oldName: 'pageController'
+        newName: 'controller'
+      - kind: 'renameParameter'
+        oldName: 'scrollPhysics'
+        newName: 'physics'
+  - title: "Use the names of PageView"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      constructor: 'builder'
+      inClass: 'PhotoViewGallery'
+    changes:
+      - kind: 'renameParameter'
+        oldName: 'builder'
+        newName: 'itemBuilder'
+      - kind: 'renameParameter'
+        oldName: 'pageController'
+        newName: 'controller'
+      - kind: 'renameParameter'
+        oldName: 'scrollPhysics'
+        newName: 'physics'
+  - title: "Return a PhotoView from the gallery"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      class: 'PhotoViewGalleryPageOptions'
+    changes:
+      - kind: 'rename'
+        newName: 'PhotoView'
+  - title: "Rename to PhotoViewScaleStateCycle"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      typedef: 'ScaleStateCycle'
+    changes:
+      - kind: 'rename'
+        newName: 'PhotoViewScaleStateCycle'
+  - title: "Rename to PhotoViewLoadingBuilder"
+    date: 2026-12-29
+    bulkApply: true
+    element:
+      uris: ['photo_view.dart', 'photo_view_gallery.dart']
+      typedef: 'LoadingBuilder'
+    changes:
+      - kind: 'rename'
+        newName: 'PhotoViewLoadingBuilder'

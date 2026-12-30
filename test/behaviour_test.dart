@@ -2,7 +2,7 @@
 // it is a breaking change.
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:photo_view/src/next.dart';
+import 'package:photo_view/photo_view.dart';
 
 import 'helpers/pump.dart';
 import 'helpers/test_image_provider.dart';
