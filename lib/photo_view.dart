@@ -30,9 +30,9 @@
 /// }
 /// ```
 ///
-/// The user can pinch to zoom, drag to pan, and double tap to go through a few
-/// scales. The docs of [PhotoView] go through all the options, so they are the
-/// best place to go from here.
+/// The user can pinch or turn the wheel of a mouse to zoom, drag to pan, and
+/// double tap to go through a few scales. The docs of [PhotoView] go through
+/// all the options, so they are the best place to go from here.
 ///
 /// ## What is in this library
 ///

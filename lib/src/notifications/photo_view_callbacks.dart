@@ -257,7 +257,8 @@ class PhotoViewCallbacks extends StatelessWidget {
   /// ```
   ///
   /// It is only about the fingers. To know about every movement, for example
-  /// the one after a double tap, use [onTransformChanged].
+  /// the one after a double tap or the one of the wheel of a mouse, use
+  /// [onTransformChanged].
   final ValueChanged<PhotoViewScaleUpdateNotification>? onScaleUpdate;
 
   /// Called when the fingers that move the content leave the screen.

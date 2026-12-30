@@ -16,9 +16,9 @@ import 'package:photo_view/src/scale/photo_view_scale_state.dart';
 /// Moves the content of a [PhotoView] from your own code, and listens to it.
 ///
 /// To use it, pass an instance on [PhotoView.controller]. Then you can listen
-/// to every movement of the content, whether it comes from the fingers, from a
-/// double tap or from a change of size, and you can start movements of your
-/// own.
+/// to every movement of the content, whether it comes from the fingers, from
+/// the wheel of a mouse or from a change of size, and you can start movements
+/// of your own.
 ///
 /// Since it follows the standard controller pattern found in widgets like
 /// [PageView] and [ListView], whoever instantiates it should [dispose] it

@@ -259,6 +259,8 @@ Your code compiles now. Run your app and have a look at these things, which chan
 - **The content is clipped.** You do not need a `ClipRect` around a `PhotoView` anymore. If you want the old behaviour, pass `clipBehavior: Clip.none`.
 - **`hitTestBehavior` has an effect.** It had none when it was `gestureDetectorBehavior`. If you pass it, check that touches next to the photo go where you want.
 - **A pinch zooms where the fingers are**, instead of around the center.
+- **The wheel of a mouse zooms.** If you had a `Listener` for that, remove it, or pass `scrollWheelEnabled: false` to keep it. Otherwise, the photo may zoom twice. In a list or in any other scroll view, the wheel still scrolls, and it zooms together with Ctrl or Cmd.
+- **A pinch on a trackpad zooms in a browser too.** It did nothing before.
 - **Another image** of the same `PhotoView` is as big on the screen as the previous one if it was zoomed. It used to have the same scale, so replacing a thumbnail with the full photo made it many times bigger.
 - **A new size of the `PhotoView`** leaves a photo that was zoomed with a pinch at its scale, within the limits. A photo at one of the scales of a double tap follows the new size.
 - **`initialPosition`** is kept within the limits from the start.

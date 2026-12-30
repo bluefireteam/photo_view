@@ -492,6 +492,32 @@ class PhotoViewPosition extends ChangeNotifier
     update(target);
   }
 
+  /// The scale that is [factor] times as big as the current one, or the limit
+  /// that is in the way.
+  ///
+  /// Null if the content cannot be zoomed that way.
+  double? scaleTimes(double factor) {
+    final now = _metrics;
+    if (now == null) return null;
+    final wanted = now.clampScale(now.scale * factor);
+    // Without limits, it would get to zero or to infinity, and stay there.
+    if (wanted == 0 || !wanted.isFinite) return null;
+    // Zooming in and back out does not always end at exactly the same number.
+    final scale =
+        now.looksTheSame(wanted, now.initialScale) ? now.initialScale : wanted;
+    // A controller can leave it past a limit. Zooming further that way does not
+    // bring it back.
+    return (scale - now.scale) * (factor - 1) > 0 ? scale : null;
+  }
+
+  /// Makes the content [factor] times as big at once, within its limits. What
+  /// is at [focalPoint] stays there.
+  void zoom(double factor, {required Offset focalPoint}) {
+    if (scaleTimes(factor) case final scale?) {
+      jump(PhotoViewMove(scale: scale, focalPoint: focalPoint));
+    }
+  }
+
   @override
   Future<void> animate(
     PhotoViewMove move, {

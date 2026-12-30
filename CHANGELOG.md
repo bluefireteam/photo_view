@@ -18,6 +18,7 @@ A rewrite with a new API. The [migration guide](https://github.com/bluefireteam/
 - `PhotoViewMetrics`, with everything about how a photo is shown, from a controller or a notification
 - `PhotoViewController.animateTo` and `animateToScaleState`, and a `focalPoint` to zoom at
 - `panEnabled`, `scaleEnabled` and `doubleTapEnabled` #567
+- The wheel of a mouse zooms at the pointer, and so does a pinch on a trackpad in a browser. `scrollWheelEnabled` turns the wheel off #481 #535 #520
 - Custom scales, by extending `PhotoViewScale` #566 #533 #281
 - Overlays, builders and options for each page of a gallery #407 #568 #372
 - Galleries without an end #378

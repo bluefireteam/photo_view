@@ -13,6 +13,7 @@ import 'package:photo_view/src/controller/photo_view_controller.dart';
 import 'package:photo_view/src/controller/photo_view_geometry.dart';
 import 'package:photo_view/src/gestures/photo_view_gesture_detector_scope.dart';
 import 'package:photo_view/src/gestures/photo_view_gesture_recognizer.dart';
+import 'package:photo_view/src/gestures/photo_view_zoom_signal.dart';
 import 'package:photo_view/src/image/photo_view_image.dart';
 import 'package:photo_view/src/image/photo_view_image_loader.dart';
 import 'package:photo_view/src/notifications/photo_view_interest.dart';
@@ -57,7 +58,8 @@ typedef PhotoViewLoadingBuilder = Widget Function(
 /// Shows an image, or any other widget, that can be zoomed, panned and rotated
 /// with gestures.
 ///
-/// Pinch to zoom, drag to pan, and double tap to go through a few scales.
+/// Pinch to zoom, drag to pan, and double tap to go through a few scales. The
+/// wheel of a mouse zooms too.
 ///
 /// Sample code to show an image:
 ///
@@ -150,6 +152,8 @@ typedef PhotoViewLoadingBuilder = Widget Function(
 ///
 ///  * [panEnabled], for the drag that moves the content.
 ///  * [scaleEnabled], for the pinch that zooms.
+///  * [scrollWheelEnabled], for the wheel of a mouse, which zooms at the
+///    pointer.
 ///  * [doubleTapEnabled], for the double tap that zooms.
 ///  * [rotateEnabled], for the twist of two fingers that rotates. It is the
 ///    only one that is `false` by default.
@@ -394,6 +398,7 @@ class PhotoView extends StatefulWidget {
     this.scaleStateCycle = defaultScaleStateCycle,
     this.panEnabled = true,
     this.scaleEnabled = true,
+    this.scrollWheelEnabled = true,
     this.rotateEnabled = false,
     this.doubleTapEnabled = true,
     this.unboundedPan = false,
@@ -449,6 +454,7 @@ class PhotoView extends StatefulWidget {
     this.scaleStateCycle = defaultScaleStateCycle,
     this.panEnabled = true,
     this.scaleEnabled = true,
+    this.scrollWheelEnabled = true,
     this.rotateEnabled = false,
     this.doubleTapEnabled = true,
     this.unboundedPan = false,
@@ -641,9 +647,10 @@ class PhotoView extends StatefulWidget {
 
   /// The smallest scale that the content stays at after a gesture.
   ///
-  /// By default there is no limit, and a pinch can make the content so small
-  /// that nobody can see it. For example, this photo is never left smaller than
-  /// 80% of what fits in the view, which is good for most apps:
+  /// By default there is no limit, and a pinch or the wheel of a mouse can make
+  /// the content so small that nobody can see it. For example, this photo is
+  /// never left smaller than 80% of what fits in the view, which is good for
+  /// most apps:
   ///
   /// ```dart
   /// const PhotoView(
@@ -751,8 +758,10 @@ class PhotoView extends StatefulWidget {
 
   /// Whether a pinch zooms.
   ///
-  /// By default it is set to `true`. The double tap has its own
-  /// [doubleTapEnabled]. For example, this panorama can only be panned:
+  /// By default it is set to `true`. If it is `false`, the wheel of a mouse
+  /// does not zoom either, whatever [scrollWheelEnabled] says. The double tap
+  /// has its own [doubleTapEnabled]. For example, this panorama can only be
+  /// panned:
   ///
   /// ```dart
   /// const PhotoView(
@@ -763,6 +772,46 @@ class PhotoView extends StatefulWidget {
   /// )
   /// ```
   final bool scaleEnabled;
+
+  /// Whether the wheel of a mouse zooms.
+  ///
+  /// By default it is set to `true`. What is under the pointer stays there, and
+  /// the zoom stops at [minScale] and [maxScale]. For example, the wheel does
+  /// nothing on this photo:
+  ///
+  /// ```dart
+  /// const PhotoView(
+  ///   image: AssetImage('assets/pudim.jpg'),
+  ///   scrollWheelEnabled: false,
+  /// )
+  /// ```
+  ///
+  /// ## Within a scroll view
+  ///
+  /// If the [PhotoView] is in something that the wheel scrolls, such as a
+  /// [ListView], a [GridView] or a vertical [PhotoViewGallery], the wheel is
+  /// for the scroll view. To zoom there, the user holds the Ctrl or the Cmd key
+  /// while turning the wheel. If everything in the scroll view fits on the
+  /// screen, there is nothing to scroll, and the wheel zooms.
+  ///
+  /// With the Shift key, the wheel scrolls sideways and never zooms. For
+  /// example, that is how it goes through the pages of a horizontal
+  /// [PhotoViewGallery].
+  ///
+  /// ## In a browser
+  ///
+  /// A pinch on a trackpad and the wheel together with the Ctrl key are the
+  /// same event in a browser. That is why both of them zoom even if this is
+  /// `false`, unless [scaleEnabled] is `false` too. Two fingers that scroll on
+  /// a trackpad do not zoom, except in Firefox, which does not tell them from a
+  /// wheel.
+  ///
+  /// See also:
+  ///
+  ///  * [scaleEnabled], for the pinch.
+  ///  * [PhotoViewCallbacks.onScaleStateChanged] and
+  ///    [PhotoViewCallbacks.onTransformChanged], to know when the wheel zooms.
+  final bool scrollWheelEnabled;
 
   /// Whether a twist of two fingers rotates the content.
   ///
@@ -1243,6 +1292,26 @@ class _PhotoViewState extends State<PhotoView>
     );
   }
 
+  void _handlePointerSignal(PointerSignalEvent event) {
+    if (!widget.scaleEnabled) return;
+    final factor = zoomFactorOf(
+      event,
+      context: context,
+      isWheelEnabled: widget.scrollWheelEnabled,
+    );
+    if (factor == null || _position.scaleTimes(factor) == null) return;
+    // Everything under the pointer gets the event, but only the first one to
+    // register reacts to it.
+    GestureBinding.instance.pointerSignalResolver.register(event, (_) {
+      void zoom() => _position.zoom(factor, focalPoint: event.localPosition);
+
+      // Otherwise, a browser may scroll the page around the app as well.
+      event.respond(allowPlatformDefault: false);
+      final drag = _drag;
+      drag == null ? zoom() : drag.zoomWith(zoom);
+    });
+  }
+
   /// Whether a drag is for the content, instead of for something around it.
   bool _movesContent(Offset start, Offset current, double slop) {
     final metrics = _position.metrics;
@@ -1328,19 +1397,23 @@ class _PhotoViewState extends State<PhotoView>
   @override
   Widget build(BuildContext context) {
     super.build(context);
-    return RawGestureDetector(
+    return Listener(
       behavior: widget.hitTestBehavior,
-      gestures: _gestures,
-      child: _hasContent
-          ? PhotoViewBackground(
-              decoration: widget.backgroundDecoration,
-              child: PhotoViewViewport(
-                position: _position,
-                clipBehavior: widget.clipBehavior,
-                child: _buildContent(),
-              ),
-            )
-          : _buildPlaceholder(context),
+      onPointerSignal: _handlePointerSignal,
+      child: RawGestureDetector(
+        behavior: widget.hitTestBehavior,
+        gestures: _gestures,
+        child: _hasContent
+            ? PhotoViewBackground(
+                decoration: widget.backgroundDecoration,
+                child: PhotoViewViewport(
+                  position: _position,
+                  clipBehavior: widget.clipBehavior,
+                  child: _buildContent(),
+                ),
+              )
+            : _buildPlaceholder(context),
+      ),
     );
   }
 
