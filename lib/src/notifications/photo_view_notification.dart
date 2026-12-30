@@ -66,7 +66,8 @@ import 'package:photo_view/src/scale/photo_view_scale_state.dart';
 ///  * [PhotoViewScaleStartNotification], [PhotoViewScaleUpdateNotification] and
 ///    [PhotoViewScaleEndNotification], for pans, pinches and twists.
 ///
-/// These can have any cause, for example an animation or a controller:
+/// These can have any cause, for example an animation, a controller or the
+/// wheel of a mouse:
 ///
 ///  * [PhotoViewScaleStateNotification], when it zooms in or out.
 ///  * [PhotoViewTransformNotification], on every movement.
@@ -78,12 +79,12 @@ import 'package:photo_view/src/scale/photo_view_scale_state.dart';
 ///
 /// ## When they are sent
 ///
-/// The ones caused by gestures, animations and controllers are sent right away.
-/// A single movement can cause several, always in the same order: the listeners
-/// of the controller, the notification of the gesture, the one of the scale
-/// state and the one of the transform. Only a [PhotoViewDoubleTapNotification]
-/// and a [PhotoViewScaleEndNotification] are sent before the movement that
-/// comes after them.
+/// The ones caused by gestures, animations, controllers and the wheel of a
+/// mouse are sent right away. A single movement can cause several, always in
+/// the same order: the listeners of the controller, the notification of the
+/// gesture, the one of the scale state and the one of the transform. Only a
+/// [PhotoViewDoubleTapNotification] and a [PhotoViewScaleEndNotification] are
+/// sent before the movement that comes after them.
 ///
 /// The ones caused by an image that loads or by a change of size are sent after
 /// the frame. So it is always safe to call [State.setState].
@@ -496,6 +497,8 @@ abstract class _DisplayedNotification extends PhotoViewNotification {
 ///    which come after it.
 ///  * [PhotoView.panEnabled], [PhotoView.scaleEnabled] and
 ///    [PhotoView.rotateEnabled], to choose what the fingers can do.
+///  * [PhotoViewScaleStateNotification] and [PhotoViewTransformNotification],
+///    which are also sent when the wheel of a mouse zooms.
 class PhotoViewScaleStartNotification extends _DisplayedNotification {
   /// Creates a notification of a gesture that starts.
   ///

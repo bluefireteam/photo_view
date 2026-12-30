@@ -281,7 +281,9 @@ class PhotoViewGallery extends StatelessWidget {
   /// The axis along which the pages are swiped.
   ///
   /// Mirror to [PageView.scrollDirection]. By default it is [Axis.horizontal].
-  /// With [Axis.vertical], the user swipes up to get to the next photo.
+  /// With [Axis.vertical], the user swipes up to get to the next photo, and the
+  /// wheel of a mouse scrolls the pages instead of zooming, see
+  /// [PhotoView.scrollWheelEnabled].
   final Axis scrollDirection;
 
   /// Whether the pages go in the opposite direction.

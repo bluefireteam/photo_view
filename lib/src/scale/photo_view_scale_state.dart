@@ -15,7 +15,8 @@ library;
 ///    goes to. When the view is resized, the scale follows. For example, a
 ///    photo that covers the view still covers it after the phone is turned.
 ///  * [zoomedIn] and [zoomedOut] mean that the scale was picked by the user,
-///    with the fingers, or by a [PhotoViewController], so it stays as it is.
+///    with the fingers or with the wheel of a mouse, or by a
+///    [PhotoViewController], so it stays as it is.
 ///
 /// You can read the current one from [PhotoViewMetrics.scaleState]. For
 /// example, this text says what a double tap did:

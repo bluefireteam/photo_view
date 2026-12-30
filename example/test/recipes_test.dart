@@ -9,9 +9,7 @@ import 'package:photo_view_example/screens/recipes/fling_recipe.dart';
 import 'package:photo_view_example/screens/recipes/gap_recipe.dart';
 import 'package:photo_view_example/screens/recipes/instant_buttons_recipe.dart';
 import 'package:photo_view_example/screens/recipes/long_press_recipe.dart';
-import 'package:photo_view_example/screens/recipes/mouse_wheel_recipe.dart';
 import 'package:photo_view_example/screens/recipes/scale_down_recipe.dart';
-import 'package:photo_view_example/screens/recipes/spring_back_recipe.dart';
 
 const _portrait = Size(390, 844);
 const _landscape = Size(844, 390);
@@ -152,30 +150,6 @@ void main() {
     expect(find.text('Save photo 1'), findsOneWidget);
   });
 
-  testWidgets('a photo of the feed goes back when the fingers leave',
-      (tester) async {
-    await loadImages(tester);
-    await pumpRecipe(tester, const SpringBackRecipe());
-    final center = tester.getCenter(find.byType(PhotoView).first);
-    final start = metrics();
-
-    final (left, right) = await pinch(tester, center);
-    expect(metrics().scale, greaterThan(metrics().initialScale * 2.5));
-    await left.up();
-    await right.up();
-    await tester.pumpAndSettle();
-    expect(metrics().scale, metrics().initialScale);
-    expect(metrics().position, Offset.zero);
-    expect(start.position, Offset.zero);
-
-    // One finger scrolls the list.
-    final before = tester.getTopLeft(find.byType(PhotoView).first);
-    await tester.dragFrom(center, const Offset(0, -100));
-    await tester.pumpAndSettle();
-    final after = tester.getTopLeft(find.byType(PhotoView).first);
-    expect(after.dy, lessThan(before.dy - 50));
-  });
-
   group('a fling', () {
     Future<double> fling(WidgetTester tester, double velocity) async {
       await pumpRecipe(tester, FlingRecipe(key: UniqueKey()));
@@ -223,28 +197,6 @@ void main() {
       await tester.pumpAndSettle();
       expect(metrics().scale, moreOrLessEquals(metrics().maxScale));
     });
-  });
-
-  testWidgets('the mouse wheel zooms at the pointer', (tester) async {
-    await loadImages(tester);
-    await pumpRecipe(tester, const MouseWheelRecipe());
-    final view = tester.getRect(find.byType(PhotoView));
-    final start = metrics();
-    final pointer = view.center + const Offset(80, 10);
-    final point = start.localToChild(pointer - view.topLeft);
-    final mouse = TestPointer(1, PointerDeviceKind.mouse)..hover(pointer);
-
-    await tester.sendEventToBinding(mouse.scroll(const Offset(0, -240)));
-    await tester.pump();
-    expect(metrics().scale, greaterThan(start.scale * 3));
-    expect(
-      metrics().childToLocal(point).dx,
-      moreOrLessEquals((pointer - view.topLeft).dx, epsilon: 0.01),
-    );
-
-    await tester.sendEventToBinding(mouse.scroll(const Offset(0, 5000)));
-    await tester.pump();
-    expect(metrics().scale, metrics().minScale);
   });
 
   testWidgets('the gap is only there while swiping', (tester) async {
@@ -332,9 +284,7 @@ void main() {
     for (final recipe in const [
       DoubleTapRecipe(),
       LongPressRecipe(),
-      SpringBackRecipe(),
       FlingRecipe(),
-      MouseWheelRecipe(),
       GapRecipe(),
       EndlessRecipe(),
       ScaleDownRecipe(),

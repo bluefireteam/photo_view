@@ -16,9 +16,7 @@ import 'package:photo_view_example/screens/recipes/fling_recipe.dart';
 import 'package:photo_view_example/screens/recipes/gap_recipe.dart';
 import 'package:photo_view_example/screens/recipes/instant_buttons_recipe.dart';
 import 'package:photo_view_example/screens/recipes/long_press_recipe.dart';
-import 'package:photo_view_example/screens/recipes/mouse_wheel_recipe.dart';
 import 'package:photo_view_example/screens/recipes/scale_down_recipe.dart';
-import 'package:photo_view_example/screens/recipes/spring_back_recipe.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -40,9 +38,7 @@ class HomeScreen extends StatelessWidget {
   static const _recipes = <String, Widget>{
     'Double tap at the finger': DoubleTapRecipe(),
     'A menu on a long press': LongPressRecipe(),
-    'Back when the fingers leave': SpringBackRecipe(),
     'Longer flings': FlingRecipe(),
-    'Zoom with the mouse wheel': MouseWheelRecipe(),
     'A gap between the photos': GapRecipe(),
     'A gallery that never ends': EndlessRecipe(),
     'Never stretch a small photo': ScaleDownRecipe(),

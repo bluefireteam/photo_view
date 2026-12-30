@@ -79,7 +79,10 @@ class PhotoViewDrag {
   /// back to its limits now.
   Offset? get heldPoint => _pivot ?? _position.metrics?.grab(_focalPoint);
 
-  /// How far apart the fingers were at [_start], compared to when they came.
+  /// How far apart the fingers are, compared to when they came.
+  double _spread = 1;
+
+  /// The [_spread] at [_start].
   double _startSpread = 1;
 
   /// How much the fingers turned, which can be more than a full turn.
@@ -123,13 +126,14 @@ class PhotoViewDrag {
   void update(ScaleUpdateDetails details) {
     final now = _position.metrics;
     if (now == null) return;
+    _spread = details.scale;
     if (!_isOnScreen) _hasLeftScreen = true;
     if (_hasLost || !_isOnScreen) return _tell(now, details);
     if (_hasLeftScreen) {
       _hasLeftScreen = false;
       _focalPoint = _toLocal(_position, details.focalPoint);
       _lastRotation = details.rotation;
-      _grabAgain(now, spread: details.scale);
+      _grabAgain(now);
     }
     _followLayout(now);
     final widget = _position.widget;
@@ -139,7 +143,7 @@ class PhotoViewDrag {
 
     var next = now;
     if (widget.scaleEnabled && isPinch) {
-      final wanted = _start.scale * details.scale / _startSpread;
+      final wanted = _start.scale * _spread / _startSpread;
       final scale = widget.strictScale ? next.clampScale(wanted) : wanted;
       // With strictScale, the fingers can want a smaller scale than the initial
       // one of now, which can be bigger than the one from the start.
@@ -179,26 +183,36 @@ class PhotoViewDrag {
 
     _last = next;
     _tell(next, details);
-    _followCallbacks(spread: details.scale);
+    _followCallbacks();
+  }
+
+  /// Zooms with [zoom], and goes on from there if the fingers have the content.
+  ///
+  /// For example, the user can turn the wheel of a mouse while dragging with
+  /// it.
+  void zoomWith(VoidCallback zoom) {
+    final hadLost = _hasLost;
+    zoom();
+    if (!hadLost) _followCallbacks();
   }
 
   /// Goes on from where a callback put the content, if it did.
   ///
   /// For example, a callback can keep the content on one axis.
-  void _followCallbacks({double spread = 1}) {
+  void _followCallbacks() {
     final metrics = _position.metrics;
     final isMoved = !_isLost && _takeover != _position.takeovers;
     if (!isMoved || metrics == null || _position.currentMove != null) return;
     _takeover = _position.startDragging();
-    _grabAgain(metrics, spread: spread);
+    _grabAgain(metrics);
   }
 
   /// Makes the current places of the fingers and the content the start of the
   /// drag.
-  void _grabAgain(PhotoViewMetrics metrics, {required double spread}) {
+  void _grabAgain(PhotoViewMetrics metrics) {
     _start = metrics;
     _last = metrics;
-    _startSpread = spread > 0 ? spread : 1;
+    _startSpread = _spread > 0 ? _spread : 1;
     _turned = 0;
     _pivot = null;
     _grabbed = metrics.grab(_focalPoint);

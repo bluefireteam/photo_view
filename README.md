@@ -53,7 +53,7 @@ Result:
 
 ![In action](https://user-images.githubusercontent.com/6718144/56463745-45ec0380-63b0-11e9-8e56-0dba5deabb1a.gif)
 
-It takes all the space it can. Pinch to zoom, drag to pan, and double tap to go through a few scales.
+It takes all the space it can. Pinch or turn the wheel of a mouse to zoom, drag to pan, and double tap to go through a few scales.
 
 Read more about the `PhotoView` widget [here](https://pub.dev/documentation/photo_view/latest/photo_view/PhotoView-class.html).
 
@@ -95,6 +95,7 @@ Each gesture has its own option. All of them are on by default, except for the r
 | --- | --- |
 | `panEnabled` | A drag moves the photo |
 | `scaleEnabled` | A pinch zooms |
+| `scrollWheelEnabled` | The wheel of a mouse zooms at the pointer. It needs `scaleEnabled` too |
 | `doubleTapEnabled` | A double tap goes to the next scale of `scaleStateCycle` |
 | `rotateEnabled` | A twist with two fingers rotates the photo |
 
@@ -106,6 +107,8 @@ const PhotoView(
   rotateEnabled: true,
 )
 ```
+
+**Note:** In a list, or in any other scroll view that the wheel scrolls, the wheel is for the scroll view. To zoom a photo there, hold Ctrl or Cmd while you turn it. In a horizontal `PhotoViewGallery` the wheel zooms, and together with Shift it goes through the pages.
 
 ## Loading and errors
 
@@ -370,7 +373,6 @@ These are things that PhotoView does with a few lines of your own code. Each of 
 
 - [Zoom in where the user double taps](#zoom-in-where-the-user-double-taps)
 - [Open a menu on a long press](#open-a-menu-on-a-long-press)
-- [Reset the zoom when the fingers leave the screen](#reset-the-zoom-when-the-fingers-leave-the-screen)
 - [Make a fling go further when it is faster](#make-a-fling-go-further-when-it-is-faster)
 - [Add space between the photos of a gallery](#add-space-between-the-photos-of-a-gallery)
 - [Make an infinite gallery](#make-an-infinite-gallery)
@@ -437,34 +439,6 @@ PhotoViewGallery.builder(
 ```
 
 See the full version [here](https://github.com/bluefireteam/photo_view/blob/main/example/lib/screens/recipes/long_press_recipe.dart).
-
-### Reset the zoom when the fingers leave the screen
-
-This is useful for the photos of a feed: pinch one to have a closer look, and it goes back to its place when you let it go.
-
-It works because `onScaleEnd` is called when the fingers leave, and the `controller` of the notification can take the photo back to its initial scale. With `panEnabled: false`, a drag with one finger scrolls the list instead of moving the photo.
-
-```dart
-ListView.builder(
-  itemCount: images.length,
-  itemBuilder: (context, index) => AspectRatio(
-    aspectRatio: 4 / 3,
-    child: PhotoViewCallbacks(
-      onScaleEnd: (notification) => notification.controller
-          .animateToScaleState(PhotoViewScaleState.initial),
-      child: PhotoView(
-        image: images[index],
-        initialScale: const PhotoViewScale.covered(),
-        // Leaves the drags of one finger to the list.
-        panEnabled: false,
-        doubleTapEnabled: false,
-      ),
-    ),
-  ),
-)
-```
-
-See the full version [here](https://github.com/bluefireteam/photo_view/blob/main/example/lib/screens/recipes/spring_back_recipe.dart).
 
 ### Make a fling go further when it is faster
 

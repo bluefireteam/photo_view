@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:math' show exp, min, pi;
 
 import 'package:flutter/gestures.dart';
@@ -1219,76 +1218,6 @@ void main() {
       });
     });
 
-    group('zooming with the wheel of the mouse', () {
-      const pointer = Offset(300, 120);
-
-      Future<void> turnWheel(WidgetTester tester, double dy) async {
-        final mouse = TestPointer(1, PointerDeviceKind.mouse)..hover(pointer);
-        await tester.sendEventToBinding(mouse.scroll(Offset(0, dy)));
-        await tester.pumpAndSettle();
-      }
-
-      testWidgets('zooms at the pointer, within the limits', (tester) async {
-        final image = await createPhoto(tester);
-        for (final isInGallery in [false, true]) {
-          final photo = WheelPhoto(key: UniqueKey(), image: image);
-          await pumpOnScreen(
-            tester,
-            isInGallery
-                ? PhotoViewGallery(children: [photo, const SizedBox()])
-                : photo,
-          );
-          final pixel = pixelAt(tester, pointer);
-          // Three clicks of a wheel.
-          for (var i = 1; i <= 3; i++) {
-            await turnWheel(tester, -60);
-            final scale = exp(0.3 * i);
-            expect(photoRect(tester).width, moreOrLessEquals(400 * scale));
-            expect(
-              pixelAt(tester, pointer),
-              within<Offset>(distance: 0.001, from: pixel),
-            );
-          }
-          await turnWheel(tester, -5000);
-          expect(photoRect(tester).size, const Size(1600, 1600));
-          await turnWheel(tester, 5000);
-          expect(photoRect(tester), const Rect.fromLTWH(0, 0, 400, 400));
-        }
-      });
-
-      testWidgets('a list around does not scroll', (tester) async {
-        final image = await createPhoto(tester);
-        await pumpOnScreen(
-          tester,
-          ListView(
-            children: [
-              SizedBox(height: 300, child: WheelPhoto(image: image)),
-              const SizedBox(height: 2000),
-            ],
-          ),
-        );
-        await turnWheel(tester, -100);
-        await turnWheel(tester, 60);
-        expect(tester.getTopLeft(find.byType(PhotoView)).dy, 0);
-        expect(photoRect(tester).width, greaterThan(300));
-      });
-
-      testWidgets('does nothing while the image loads', (tester) async {
-        final image = TestImageProvider();
-        await pumpOnScreen(tester, WheelPhoto(image: image));
-        final mouse = TestPointer(1, PointerDeviceKind.mouse)..hover(pointer);
-        await tester.sendEventToBinding(mouse.scroll(const Offset(0, -60)));
-        expect(tester.takeException(), isNull);
-
-        final loaded = await createImage(tester, width: 400, height: 400);
-        image.completer.emitFrame(loaded);
-        await tester.pumpAndSettle();
-        expect(photoRect(tester), const Rect.fromLTWH(0, 0, 400, 400));
-        await turnWheel(tester, -60);
-        expect(photoRect(tester).width, greaterThan(500));
-      });
-    });
-
     group('a gap between the photos', () {
       testWidgets('is only there while swiping', (tester) async {
         final images = [
@@ -1715,37 +1644,80 @@ void main() {
     expect(rect(1).left, closeTo(0, 0.01));
   });
 
-  testWidgets('a mouse wheel can zoom at the pointer (#481)', (tester) async {
-    final controller = PhotoViewController();
+  testWidgets('a mouse wheel zooms a photo at the pointer (#481)',
+      (tester) async {
+    const pointer = Offset(300, 120);
+    final image = TestImageProvider.loaded(
+      await createImage(tester, width: 400, height: 400),
+    );
+    Future<void> turnWheel(double dy) async {
+      final mouse = TestPointer(1, PointerDeviceKind.mouse)..hover(pointer);
+      await tester.sendEventToBinding(mouse.scroll(Offset(0, dy)));
+      await tester.pumpAndSettle();
+    }
+
+    for (final isInGallery in [false, true]) {
+      final photo = PhotoView(
+        key: UniqueKey(),
+        image: image,
+        minScale: const PhotoViewScale.contained(),
+        maxScale: const PhotoViewScale.covered(4),
+      );
+      await pumpOnScreen(
+        tester,
+        isInGallery
+            ? PhotoViewGallery(children: [photo, const SizedBox()])
+            : photo,
+      );
+      final pixel = pixelAt(tester, pointer);
+      // Three clicks of a wheel.
+      for (var i = 1; i <= 3; i++) {
+        await turnWheel(-60);
+        final scale = exp(0.3 * i);
+        expect(photoRect(tester).width, moreOrLessEquals(400 * scale));
+        expect(
+          pixelAt(tester, pointer),
+          within<Offset>(distance: 0.001, from: pixel),
+        );
+      }
+      await turnWheel(-5000);
+      expect(photoRect(tester).size, const Size(1600, 1600));
+      await turnWheel(5000);
+      expect(photoRect(tester), const Rect.fromLTWH(0, 0, 400, 400));
+    }
+  });
+
+  testWidgets('an app can use the mouse wheel for something else',
+      (tester) async {
+    final image = TestImageProvider.loaded(
+      await createImage(tester, width: 400, height: 400),
+    );
+    final pages = PageController();
+    addTearDown(pages.dispose);
+    // The wheel changes the page of this gallery.
     await pumpOnScreen(
       tester,
       Listener(
         onPointerSignal: (event) {
           if (event is! PointerScrollEvent) return;
-          final metrics = controller.value!;
-          controller.jumpTo(
-            scale: (metrics.scale * math.exp(-event.scrollDelta.dy / 200))
-                .clamp(metrics.minScale, metrics.maxScale),
-            focalPoint: event.localPosition,
-          );
+          pages.jumpToPage(event.scrollDelta.dy > 0 ? 1 : 0);
         },
-        child: PhotoView.customChild(
-          childSize: const Size(400, 400),
-          minScale: const PhotoViewScale.contained(),
-          controller: controller,
-          child: child,
+        child: PhotoViewGallery(
+          controller: pages,
+          children: [
+            for (var i = 0; i < 2; i++)
+              PhotoView(image: image, scrollWheelEnabled: false),
+          ],
         ),
       ),
     );
-    const point = Offset(300, 100);
-    final pixel = controller.value!.localToChild(point);
-    final mouse = TestPointer(1, PointerDeviceKind.mouse)..hover(point);
-    await tester.sendEventToBinding(mouse.scroll(const Offset(0, -100)));
-    expect(controller.value!.scale, closeTo(math.exp(0.5), 1e-6));
-    expect(
-      controller.value!.localToChild(point),
-      within<Offset>(distance: 1e-6, from: pixel),
-    );
+    final mouse = TestPointer(1, PointerDeviceKind.mouse)..hover(center);
+    for (final (dy, page) in const [(60.0, 1), (-60.0, 0)]) {
+      await tester.sendEventToBinding(mouse.scroll(Offset(0, dy)));
+      await tester.pumpAndSettle();
+      expect(pages.page, page);
+      expect(photoRect(tester), const Rect.fromLTWH(0, 0, 400, 400));
+    }
   });
 
   testWidgets('a scale of the app can leave a small image as it is (#566)',
@@ -1913,58 +1885,6 @@ class _LongFlingState extends State<LongFling> {
         image: image,
         maxScale:
             widget.maxScale ?? const PhotoViewScale.absolute(double.infinity),
-      ),
-    );
-  }
-}
-
-class WheelPhoto extends StatefulWidget {
-  const WheelPhoto({required this.image, super.key});
-
-  final ImageProvider image;
-
-  @override
-  State<WheelPhoto> createState() => _WheelPhotoState();
-}
-
-class _WheelPhotoState extends State<WheelPhoto> {
-  final _controller = PhotoViewController();
-
-  ImageProvider get image => widget.image;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  void _handlePointerSignal(PointerSignalEvent event) {
-    if (event is! PointerScrollEvent) return;
-    GestureBinding.instance.pointerSignalResolver.register(
-      event,
-      (_) => _zoom(event),
-    );
-  }
-
-  void _zoom(PointerScrollEvent event) {
-    final metrics = _controller.value;
-    if (metrics == null) return;
-    _controller.jumpTo(
-      scale: (metrics.scale * exp(-event.scrollDelta.dy / 200))
-          .clamp(metrics.minScale, metrics.maxScale),
-      focalPoint: event.localPosition,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Listener(
-      onPointerSignal: _handlePointerSignal,
-      child: PhotoView(
-        image: image,
-        controller: _controller,
-        minScale: const PhotoViewScale.contained(),
-        maxScale: const PhotoViewScale.covered(4),
       ),
     );
   }
