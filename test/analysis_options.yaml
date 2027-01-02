@@ -1,0 +1,9 @@
+include: ../analysis_options.yaml
+
+linter:
+  rules:
+    # A test pumps the frames of an animation instead of waiting for it.
+    unawaited_futures: false
+    discarded_futures: false
+    # Tells what matters for the test.
+    avoid_redundant_argument_values: false
