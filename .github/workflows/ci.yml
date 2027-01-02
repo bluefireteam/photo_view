@@ -27,6 +27,9 @@ jobs:
       - name: Test the renames of dart fix
         working-directory: test_fixes
         run: dart fix --compare-to-golden
+      - name: Test the recipes of the example
+        working-directory: example
+        run: flutter test
 
   oldest:
     name: Oldest supported version of Flutter

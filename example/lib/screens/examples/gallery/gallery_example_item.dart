@@ -1,55 +1,39 @@
 import 'package:flutter/widgets.dart';
 
 class GalleryExampleItem {
-  GalleryExampleItem({
+  const GalleryExampleItem({
     required this.id,
-    required this.resource,
+    required this.asset,
     this.isSvg = false,
   });
 
   final String id;
-  final String resource;
+  final String asset;
   final bool isSvg;
 }
 
 class GalleryExampleItemThumbnail extends StatelessWidget {
   const GalleryExampleItemThumbnail({
-    Key? key,
-    required this.galleryExampleItem,
+    required this.item,
     required this.onTap,
-  }) : super(key: key);
+    super.key,
+  });
 
-  final GalleryExampleItem galleryExampleItem;
-
-  final GestureTapCallback onTap;
+  final GalleryExampleItem item;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 5.0),
-      child: GestureDetector(
-        onTap: onTap,
-        child: Hero(
-          tag: galleryExampleItem.id,
-          child: Image.asset(galleryExampleItem.resource, height: 80.0),
-        ),
-      ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Hero(tag: item.id, child: Image.asset(item.asset, height: 80)),
     );
   }
 }
 
-List<GalleryExampleItem> galleryItems = <GalleryExampleItem>[
-  GalleryExampleItem(
-    id: "tag1",
-    resource: "assets/gallery1.jpg",
-  ),
-  GalleryExampleItem(id: "tag2", resource: "assets/firefox.svg", isSvg: true),
-  GalleryExampleItem(
-    id: "tag3",
-    resource: "assets/gallery2.jpg",
-  ),
-  GalleryExampleItem(
-    id: "tag4",
-    resource: "assets/gallery3.jpg",
-  ),
+const galleryItems = [
+  GalleryExampleItem(id: 'tag1', asset: 'assets/gallery1.jpg'),
+  GalleryExampleItem(id: 'tag2', asset: 'assets/firefox.svg', isSvg: true),
+  GalleryExampleItem(id: 'tag3', asset: 'assets/gallery2.jpg'),
+  GalleryExampleItem(id: 'tag4', asset: 'assets/gallery3.jpg'),
 ];
