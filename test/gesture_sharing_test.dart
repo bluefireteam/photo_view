@@ -3,8 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/src/controller/photo_view_geometry.dart';
-import 'package:photo_view/src/next.dart';
 
 import 'helpers/pump.dart';
 

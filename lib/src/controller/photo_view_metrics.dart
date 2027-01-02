@@ -1,4 +1,4 @@
-/// @docImport 'package:photo_view/src/core/photo_view_controller.dart';
+/// @docImport 'package:photo_view/src/controller/photo_view_controller.dart';
 /// @docImport 'package:photo_view/src/notifications/photo_view_callbacks.dart';
 /// @docImport 'package:photo_view/src/notifications/photo_view_notification.dart';
 /// @docImport 'package:photo_view/src/photo_view.dart';

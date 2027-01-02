@@ -1,3 +1,79 @@
+<a name="1.0.0"></a>
+# 1.0.0 - Unreleased
+
+A rewrite with a new API. The [migration guide](https://github.com/bluefireteam/photo_view/blob/main/MIGRATION.md) has what to change, and it comes with a `dart fix` that does most of it.
+
+## Breaking
+- Needs Flutter 3.27 and Dart 3.6
+- Some parameters of `PhotoView` have a new name, and the scales are typed, with `PhotoViewScale`. `PhotoViewComputedScale` still works, but it is deprecated
+- The callbacks moved to `PhotoViewCallbacks` #404
+- `PhotoViewController` replaces both controllers. It is a `ValueListenable` and has no streams
+- The pages of a `PhotoViewGallery` are widgets. `PhotoViewGalleryPageOptions` is gone
+- `filterQuality` is `medium` by default, and the content is clipped
+
+## Added
+- `PhotoViewNotification`s, which bubble up from every `PhotoView`, and `PhotoViewCallbacks` to listen to them, even around a whole gallery #404 #559 #90
+- Callbacks for double taps, scale start and update, movements, loaded images and errors
+- Which pixel of the image was tapped, with `childPosition` #262 #546
+- `PhotoViewMetrics`, with everything about how a photo is shown, from a controller or a notification
+- `PhotoViewController.animateTo` and `animateToScaleState`, and a `focalPoint` to zoom at
+- `panEnabled`, `scaleEnabled` and `doubleTapEnabled` #567
+- Custom scales, by extending `PhotoViewScale` #566 #533 #281
+- Overlays, builders and options for each page of a gallery #407 #568 #372
+- Galleries without an end #378
+- The parameters of `PageView` that `PhotoViewGallery` did not have
+- The progress of the default loading indicator for screen readers
+- [Recipes](https://github.com/bluefireteam/photo_view/blob/main/README.md#recipes) in the README, for example for a menu on a long press and for a gap between the photos of a gallery
+
+## Fixed
+Taps and gestures
+- Taps and double taps are not lost anymore on a zoomed photo in a gallery #436 #395 #540 #557 #504 #454 #331 #311 #301 #495 #293 #252 #271 #238 #216
+- The first swipe on a photo that is not zoomed always changes the page, and so do fast flicks #541 #383 #345 #309 #304 #223 #212 #236 #220
+- A `GestureDetector`, for example for a long press, and a `Dismissible` work around a gallery #220 #358 #548
+- With another alignment, a zoomed photo in a gallery can be panned #279 #219
+- A vertical drag at the side edge of a zoomed photo does not change the page #560
+- The photo does not get stuck at its edge, and it follows the finger again as soon as it comes back
+- A trackpad pans a zoomed photo in a gallery instead of changing the page
+- The touch sensitivity of the device is respected
+- A gallery can change its direction #183
+- Sliders and other draggable widgets work in a zoomed page
+- `hitTestBehavior`, which was `gestureDetectorBehavior`, has an effect #325
+
+Zoom, pan and rotation
+- A pinch and a twist keep what is under the fingers there #116 #538
+- A rotated photo can be panned to all of its corners #519 #253
+- A double tap does not spin the photo a full turn
+- Gestures work inside of rotated, scaled and mirrored widgets
+- `strictScale` reaches the limits and does not freeze the pan #85
+- `unboundedPan` leaves the photo where the finger left it
+- A quick pinch does not throw the photo to the side
+
+State, controllers and sizes
+- A controller can be disposed before its `PhotoView` leaves the tree #443
+- After `reset()`, the next double tap works #222 #62
+- No callback is called after `dispose` #71 #78
+- A change of size leaves no black strips and no wrong scales #455 #80 #163 #421
+- A `PhotoView` without space does not crash, and neither does a double tap in a parent without a height limit, for example a `Column`
+- A double tap does not freeze the app with a `scaleStateCycle` that never comes back #117
+- A drag with one finger does not count as zooming #227 #95
+- A `PhotoView` accepts another controller, and a scale with another multiplier #289
+- A photo that is shown again, for example a page of a gallery, is not shown at an old position
+
+Images
+- Another image after one that failed does not throw "Null check operator used on a null value" #570 #272 #443
+- The loading indicator is also shown for a second image, and an old error goes away #507
+- The memory of images and of the frames of a GIF is given back #338 #269
+- The frames of a GIF do not build the whole view
+- Assets of another bundle or density load, and have the right size
+- A photo that replaces its thumbnail keeps its size on the screen
+
+Custom children and galleries
+- Buttons work everywhere in a custom child that is bigger than the view #88 #438
+- A custom child can always be zoomed. `PhotoView.customChild` does not have the `filterQuality` that prevented it anymore #509
+- `PhotoView` works in an `AlertDialog`, a `ListView`, a `Table` and an `IntrinsicHeight`
+- A gallery accepts another `PageController`, and respects the keys of its pages
+
+
 <a name="0.15.0"></a>
 # [0.15.0](https://github.com/bluefireteam/photo_view/releases/tag/0.15.0) - 17 Apr 2024
 
